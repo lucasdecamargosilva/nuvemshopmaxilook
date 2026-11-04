@@ -3544,6 +3544,8 @@ if (typeof module !== 'undefined') {
     // Se o provador ja capturou um numero valido, reaproveita sem pedir de novo.
     var _entrouPeloProduto = false;
 
+    // 03/11/2026 (Lucas): quem já deixou o WhatsApp no provador não vê a captura. Só pula com celular de verdade (DDD + 9 + 8 dígitos, sem número repetido)
+    function telEhWhats(d) { d = String(d || '').replace(/^55(?=\d{11}$)/, ''); return /^[1-9]{2}9\d{8}$/.test(d) && !/^(\d)\1+$/.test(d.slice(3)) && d.slice(2) !== '912345678' && d.slice(2) !== '987654321'; }
     function telAtual() {
         var v = (document.getElementById('q-phone') || {}).value || '';
         var d = v.replace(/[^0-9]/g, '');
@@ -3653,12 +3655,13 @@ if (typeof module !== 'undefined') {
 
     function pedeTelefone(depois) {
         if (PLLC.etapas().telefone.ativo === false) { depois(); return; }   // loja desligou o WhatsApp no início
-        if (telAtual()) { depois(); return; }
+        var _telJa = telAtual();
+        if (telEhWhats(_telJa)) { if (!pedeTelefone._contou) { pedeTelefone._contou = true; track('telefone', { origem: 'provador' }); } depois(); return; }
         _telPendente = depois;
         var inp = document.getElementById('q-lentes-tel');
         var err = document.getElementById('q-lentes-tel-erro');
         if (err) err.style.display = 'none';
-        if (inp) inp.value = '';
+        if (inp) inp.value = _telJa ? telMascara(String(_telJa).replace(/^55(?=\d{11}$)/, '')) : '';   // número que não passou fica para a pessoa corrigir
         track('pediu_telefone', {});
         ir('q-step-lentes-tel');
         if (inp) setTimeout(function () { try { inp.focus(); } catch (e) { } }, 250);
