@@ -1,3 +1,6 @@
+/* 28/11/2026 (seguranca): escapa texto vindo da config de lentes antes de ir pro HTML */
+window.__plEsc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+window.__plImg = function (u) { u = String(u || ''); return /^https:\/\//i.test(u) ? window.__plEsc(u) : ''; };
 /* PL recupera prova (28/11/2026): se a conexão com o gerador cair (rede móvel, navegador do Instagram/Facebook,
    tela bloqueada) ou o proxy responder 502/503/504, o gerador termina a prova mesmo assim e guarda a imagem pelo
    código req_id. Em vez de mostrar ALTA DEMANDA, o widget busca a prova pronta por até 3 min. */
@@ -1700,7 +1703,7 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
             // Lazy-load Phosphor Icons na primeira abertura
             if (!window.phosphorIconsLoaded) {
                 var ph = document.createElement('script');
-                ph.src = 'https://unpkg.com/@phosphor-icons/web';
+                ph.src = 'https://unpkg.com/@phosphor-icons/web@2.1.2';
                 document.head.appendChild(ph);
                 window.phosphorIconsLoaded = true;
             }
@@ -3202,6 +3205,7 @@ var PLLC = window.PLLC || (function () {
             '[data-pllc-ref]:empty::before{content:"Clique e escreva…";color:#a8a2b2;font-style:italic;text-transform:none;letter-spacing:0}[data-pllc-ref]:hover{box-shadow:0 0 0 2px rgba(99,14,212,.35)}[data-pllc-ref]:focus{box-shadow:0 0 0 2px #630ed4;background:rgba(255,255,255,.95)}';
         (document.head || document.documentElement).appendChild(st);
         window.addEventListener('message', function (e) {
+            if (!/^https:\/\/(www\.)?provoulevou\.com\.br$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(String(e.origin || ''))) return;   // 28/11/2026 (seguranca): so o painel do lojista configura a previa
             var d = e.data || {};
             if (d.type === 'pl-lentes-cfg-live' && d.config) {
                 window.__PL_LENTES_CFG_OVERRIDE = d.config; atual = d.config;
@@ -3533,9 +3537,9 @@ if (typeof module !== 'undefined') {
 
     function pintarCard(l, porque) {
         $('#q-card-lente').innerHTML =
-            (l.img ? '<img class="q-lente-foto" src="' + l.img + '" alt="" decoding="async">' : '') +
-            '<div class="q-card-lente-nome">' + l.nome + '</div>' +
-            '<div class="q-card-lente-mat">' + l.material + '</div>' +
+            (l.img ? '<img class="q-lente-foto" src="' + window.__plImg(l.img) + '" alt="" decoding="async">' : '') +
+            '<div class="q-card-lente-nome">' + window.__plEsc(l.nome) + '</div>' +
+            '<div class="q-card-lente-mat">' + window.__plEsc(l.material) + '</div>' +
             '<div class="q-card-lente-preco">' + brl(l.preco) + '</div>' +
             '<div class="q-card-lente-parc">ou 6x de ' + brl(l.preco / 6) + ' sem juros</div>' +
             (porque ? '<div class="q-card-lente-pq"><b>por que essa lente</b>' + porque + '</div>' : '') +
