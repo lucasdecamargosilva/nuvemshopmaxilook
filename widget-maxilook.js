@@ -4346,7 +4346,7 @@ if (typeof module !== 'undefined') {
    Lê a linha 'oticamaxilook.com.br/lista' de lentes_fluxo_config (separada da config do fluxo antigo, que segue igual).
    Só liga na página cujo caminho está em geral.teste_produtos (ou em todas, se geral.ativo === true).
    Nessa página: esconde o botão antigo "ESCOLHER LENTES E COMPRAR", põe o do motor novo no mesmo lugar e
-   o "ESCOLHER LENTES" do resultado do provador também abre o fluxo novo. Motor: nuvemshopbarch/lentes-lista.js. */
+   o "ESCOLHER LENTES" do resultado do provador também abre o fluxo novo. Motor: nuvemshopmaxilook/lentes-lista-maxilook.js (cópia só da Maxilook, 14/12). */
 ;(function () {
     try {
         if (window.__plLentesListaMaxi) return; window.__plLentesListaMaxi = 1;
@@ -4386,7 +4386,7 @@ if (typeof module !== 'undefined') {
                 window.__PLL_ABRE();
             }, true);
             var s = document.createElement('script');
-            s.src = 'https://lucasdecamargosilva.github.io/nuvemshopbarch/lentes-lista.js?v=' + Math.floor(Date.now() / 300000);
+            s.src = 'https://lucasdecamargosilva.github.io/nuvemshopmaxilook/lentes-lista-maxilook.js?v=' + Math.floor(Date.now() / 300000);
             document.body.appendChild(s);
         }
         try { var c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); if (c && Date.now() - c.t < 300000) return liga(c.cfg); } catch (e) {}
