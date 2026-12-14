@@ -4341,3 +4341,58 @@ if (typeof module !== 'undefined') {
 })();
 
 ;(function(){try{if(window.__plAdLoader)return;window.__plAdLoader=1;var s=document.createElement('script');s.src='https://lucasdecamargosilva.github.io/pl-loja-scripts/pl-antes-depois.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})(); // PL: slider antes/depois
+
+/* ===== Fluxo de lentes novo (modo lista, tela dividida) — TESTE em 1 produto (14/12/2026) =====
+   Lê a linha 'oticamaxilook.com.br/lista' de lentes_fluxo_config (separada da config do fluxo antigo, que segue igual).
+   Só liga na página cujo caminho está em geral.teste_produtos (ou em todas, se geral.ativo === true).
+   Nessa página: esconde o botão antigo "ESCOLHER LENTES E COMPRAR", põe o do motor novo no mesmo lugar e
+   o "ESCOLHER LENTES" do resultado do provador também abre o fluxo novo. Motor: nuvemshopbarch/lentes-lista.js. */
+;(function () {
+    try {
+        if (window.__plLentesListaMaxi) return; window.__plLentesListaMaxi = 1;
+        var path = String(location.pathname || '').replace(/\/+$/, '').toLowerCase();
+        if (!/^\/produtos\/[^/]+$/.test(path)) return;
+        var SUPA = 'https://quantic-supabase.k5jwra.easypanel.host';
+        var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.pCFnSnrlSUM2EwXi9gxAegpoC-9U0Mjx3iAtROR-E20';
+        var CACHE = 'pl_lentes_cfg_maxilook_lista';
+        function liga(cfg) {
+            if (!cfg || cfg.modo !== 'lista') return;
+            var g = cfg.geral || {};
+            var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
+            if (g.ativo !== true && !teste) return;
+            window.__PLL_CFG = cfg; window.__PLL_LOJA = 'maxilook';
+            var cs = document.createElement('style'); cs.id = 'pl-lentes-maxi-lista-css';
+            cs.textContent = '.q-btn-lentes-produto{display:none!important}' +
+                '.pll-wrap{width:100%;margin-top:10px}.pll-wrap .pll-btn{height:auto!important;min-height:0!important;padding:14px 16px!important;border-radius:0!important;box-shadow:none!important;background:#e0186c!important;color:#fff!important;' +
+                "font-family:'Work Sans',sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:1.5px!important;text-transform:uppercase!important;line-height:1.2!important;gap:8px!important}" +
+                '.pll-wrap .pll-btn svg{width:16px;height:16px}.pll-wrap .pll-btn:hover{filter:none;opacity:.9}';
+            document.head.appendChild(cs);
+            // mesmo lugar do botão antigo: logo depois do Comprar, com o Provador Virtual por último
+            function arruma() {
+                var w = document.querySelector('.pll-wrap'), buy = document.querySelector('form.js-product-form .js-addtocart:not(.js-addtocart-placeholder)') || document.querySelector('.js-addtocart:not(.js-addtocart-placeholder)');
+                if (!w || !buy || !buy.parentNode) return false;
+                if (buy.nextSibling !== w) buy.parentNode.insertBefore(w, buy.nextSibling);
+                var inline = buy.parentNode.querySelector('.q-btn-inline-provador'); if (inline && w.nextSibling !== inline) buy.parentNode.insertBefore(inline, w.nextSibling);
+                return true;
+            }
+            var na = 0, ia = setInterval(function () { arruma(); if (++na > 40) clearInterval(ia); }, 300);
+            // "ESCOLHER LENTES" no resultado do provador → fecha o provador e abre o fluxo novo
+            document.addEventListener('click', function (e) {
+                var t = e.target && e.target.closest && e.target.closest('#q-btn-escolher-lentes');
+                if (!t || typeof window.__PLL_ABRE !== 'function') return;
+                e.preventDefault(); e.stopImmediatePropagation();
+                var m = document.getElementById('q-modal-ia'); if (m) m.style.display = 'none';
+                try { document.body.style.overflow = ''; } catch (_) {}
+                window.__PLL_ABRE();
+            }, true);
+            var s = document.createElement('script');
+            s.src = 'https://lucasdecamargosilva.github.io/nuvemshopbarch/lentes-lista.js?v=' + Math.floor(Date.now() / 300000);
+            document.body.appendChild(s);
+        }
+        try { var c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); if (c && Date.now() - c.t < 300000) return liga(c.cfg); } catch (e) {}
+        fetch(SUPA + '/rest/v1/lentes_fluxo_config?select=config&dominio=eq.' + encodeURIComponent('oticamaxilook.com.br/lista'), { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON }, cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (rows) { var cfg = rows && rows[0] && rows[0].config || null; try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), cfg: cfg })); } catch (e) {} liga(cfg); })
+            .catch(function () {});
+    } catch (e) {}
+})();
