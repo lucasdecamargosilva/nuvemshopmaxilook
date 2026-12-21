@@ -4360,6 +4360,11 @@ if (typeof module !== 'undefined') {
             var g = cfg.geral || {};
             var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
             if (g.ativo !== true && !teste) return;
+            // 21/12/2026: na loja toda, só em armação de grau (lente, óculos de sol/solar e estojo seguem como antes)
+            if (!teste) {
+                if (g.so_slug && !new RegExp(g.so_slug).test(path)) return;
+                if (g.exceto_slug && new RegExp(g.exceto_slug).test(path)) return;
+            }
             window.__PLL_CFG = cfg; window.__PLL_LOJA = 'maxilook';
             var cs = document.createElement('style'); cs.id = 'pl-lentes-maxi-lista-css';
             cs.textContent = '.q-btn-lentes-produto{display:none!important}' +
