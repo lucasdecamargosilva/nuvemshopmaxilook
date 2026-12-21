@@ -4368,6 +4368,7 @@ if (typeof module !== 'undefined') {
             window.__PLL_CFG = cfg; window.__PLL_LOJA = 'maxilook';
             var cs = document.createElement('style'); cs.id = 'pl-lentes-maxi-lista-css';
             cs.textContent = '.q-btn-lentes-produto{display:none!important}' +
+                (g.comprar_abre_lentes === true ? '#q-btn-escolher-lentes{display:none!important}' : '') +   // no resultado do provador fica só o Comprar, que abre o fluxo
                 '.pll-wrap{width:100%;margin-top:10px}.pll-wrap .pll-btn{height:auto!important;min-height:0!important;padding:14px 16px!important;border-radius:0!important;box-shadow:none!important;background:#e0186c!important;color:#fff!important;' +
                 "font-family:'Work Sans',sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:1.5px!important;text-transform:uppercase!important;line-height:1.2!important;gap:8px!important}" +
                 '.pll-wrap .pll-btn svg{width:16px;height:16px}.pll-wrap .pll-btn:hover{filter:none;opacity:.9}';
