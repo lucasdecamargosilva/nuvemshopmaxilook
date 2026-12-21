@@ -4375,7 +4375,30 @@ if (typeof module !== 'undefined') {
                 var inline = buy.parentNode.querySelector('.q-btn-inline-provador'); if (inline && w.nextSibling !== inline) buy.parentNode.insertBefore(inline, w.nextSibling);
                 return true;
             }
-            var na = 0, ia = setInterval(function () { arruma(); if (++na > 40) clearInterval(ia); }, 300);
+            // 21/12/2026 (pedido da Maxilook): geral.comprar_abre_lentes = na página ficam só COMPRAR + provador, e o COMPRAR abre o fluxo de lentes.
+            // O Comprar da Nuvemshop continua no HTML (o fluxo usa o formulário dele); só some da tela depois que o nosso botão existe.
+            // Se o motor não carregar ou a cor estiver sem estoque, o original continua visível.
+            function comprarUnico() {
+                if (g.comprar_abre_lentes !== true) return;
+                var w = document.querySelector('.pll-wrap'), b = w && w.querySelector('.pll-btn');
+                var buy = document.querySelector('form.js-product-form .js-addtocart:not(.js-addtocart-placeholder)');
+                if (!b || !buy) return;
+                if (typeof window.__PLL_ABRE !== 'function') return;
+                if (!document.getElementById('pl-maxi-comprar-css')) {
+                    var c = getComputedStyle(buy), st = document.createElement('style'); st.id = 'pl-maxi-comprar-css';
+                    st.textContent = '.pl-comprar-orig{display:none!important}.pll-wrap.pl-off{display:none!important}' +
+                        '.pll-wrap.pl-comprar{margin-top:0}.pll-wrap.pl-comprar .pll-btn{background:' + c.backgroundColor + '!important;color:' + c.color + '!important;font-family:inherit!important;font-size:' + c.fontSize + '!important;font-weight:' + c.fontWeight + '!important;letter-spacing:' + c.letterSpacing + '!important;text-transform:' + c.textTransform + '!important;min-height:' + Math.max(44, Math.round(buy.getBoundingClientRect().height) || 0) + 'px!important}' +
+                        '.pll-wrap.pl-comprar .pll-btn svg{display:none!important}';
+                    document.head.appendChild(st);
+                }
+                var semEstoque = buy.disabled || buy.hasAttribute('disabled') || /sem estoque|esgotado|indispon/i.test(buy.value || buy.textContent || '') || /(^| )(nostock|contact)( |$)/.test(buy.className);
+                w.classList.add('pl-comprar'); w.classList.toggle('pl-off', !!semEstoque); buy.classList.toggle('pl-comprar-orig', !semEstoque);
+                var sp = b.querySelector('span'); if (sp && sp.textContent !== 'Comprar') sp.textContent = 'Comprar';
+                if (!buy.__plObs) { buy.__plObs = 1; new MutationObserver(comprarUnico).observe(buy, { attributes: true, attributeFilter: ['disabled', 'value'] }); }
+            }
+            document.addEventListener('change', function () { setTimeout(comprarUnico, 60); setTimeout(comprarUnico, 600); });
+            document.addEventListener('click', function () { setTimeout(comprarUnico, 400); });
+            var na = 0, ia = setInterval(function () { arruma(); comprarUnico(); if (++na > 40) clearInterval(ia); }, 300);
             // "ESCOLHER LENTES" no resultado do provador → fecha o provador e abre o fluxo novo
             document.addEventListener('click', function (e) {
                 var t = e.target && e.target.closest && e.target.closest('#q-btn-escolher-lentes');
