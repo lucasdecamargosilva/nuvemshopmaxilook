@@ -4360,6 +4360,12 @@ if (typeof module !== 'undefined') {
             var g = cfg.geral || {};
             var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
             if (g.ativo !== true && !teste) return;
+            // 21/12/2026 (Lucas): óculos de sol sem fluxo de lentes: só o Comprar da loja (direto no carrinho) e o provador
+            if (g.sem_lentes_slug && new RegExp(g.sem_lentes_slug).test(path)) {
+                var so = document.createElement('style'); so.id = 'pl-maxi-sem-lentes';
+                so.textContent = '.q-btn-lentes-produto,#q-btn-escolher-lentes{display:none!important}';
+                document.head.appendChild(so); return;
+            }
             // 21/12/2026: na loja toda, só em armação de grau (lente, óculos de sol/solar e estojo seguem como antes)
             if (!teste) {
                 if (g.so_slug && !new RegExp(g.so_slug).test(path)) return;
